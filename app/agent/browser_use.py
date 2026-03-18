@@ -1,7 +1,7 @@
 import asyncio
 from typing import Optional
 from playwright.async_api import async_playwright, Page, Browser, BrowserContext
-from langchain_openai import ChatOpenAI
+from app.agent.llm_factory import get_llm
 
 
 class BrowserManager:
@@ -37,7 +37,7 @@ class BrowserManager:
 
     async def click_element(self, description: str):
         """Click an element using AI-guided selection."""
-        llm = ChatOpenAI(model="gpt-4o", temperature=0)
+        llm = get_llm(temperature=0)
 
         content = await self.get_page_content()
 
@@ -59,7 +59,7 @@ Respond ONLY with the CSS selector or XPath. Nothing else."""
 
     async def fill_field(self, description: str, value: str):
         """Fill a form field using AI-guided selection."""
-        llm = ChatOpenAI(model="gpt-4o", temperature=0)
+        llm = get_llm(temperature=0)
 
         content = await self.get_page_content()
 
@@ -79,7 +79,7 @@ Respond ONLY with the CSS selector or XPath. Nothing else."""
 
     async def select_option(self, description: str, value: str):
         """Select an option in a dropdown using AI-guided selection."""
-        llm = ChatOpenAI(model="gpt-4o", temperature=0)
+        llm = get_llm(temperature=0)
 
         content = await self.get_page_content()
 
@@ -99,7 +99,7 @@ Respond ONLY with the CSS selector or XPath. Nothing else."""
 
     async def extract_text(self, description: str) -> str:
         """Extract text from an element using AI-guided selection."""
-        llm = ChatOpenAI(model="gpt-4o", temperature=0)
+        llm = get_llm(temperature=0)
 
         content = await self.get_page_content()
 

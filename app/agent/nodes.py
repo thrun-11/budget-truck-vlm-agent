@@ -2,9 +2,9 @@ import asyncio
 import json
 import re
 from typing import TypedDict, List
-from langchain_openai import ChatOpenAI
 from app.schemas import TruckListing, VendorData
 from app.agent.browser_use import BrowserManager
+from app.agent.llm_factory import get_llm
 
 
 class AgentState(TypedDict):
@@ -66,7 +66,7 @@ async def scrape_listings(state: AgentState, browser: BrowserManager) -> AgentSt
     """Scrape truck listings from results page."""
     try:
         content = await browser.get_page_content()
-        llm = ChatOpenAI(model="gpt-4o", temperature=0.1)
+        llm = get_llm(temperature=0.1)
 
         prompt = f"""Extract all truck listings from this HTML content. For each truck, extract:
 - Vehicle class/name

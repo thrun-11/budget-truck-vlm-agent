@@ -5,10 +5,11 @@ A VLM (Vision Language Model) agent that automates searching for truck rentals o
 ## Features
 
 - HTML/CSS input form for search parameters
-- AI-powered browser automation using GPT-4o vision
+- AI-powered browser automation using GPT-4o or Gemini vision
 - No hard-coded CSS selectors - uses AI vision for navigation
 - Self-healing agent that retries on failures
 - Structured JSON output with Pydantic validation
+- Support for both OpenAI and Google Gemini models
 
 ## Tech Stack
 
@@ -16,14 +17,32 @@ A VLM (Vision Language Model) agent that automates searching for truck rentals o
 - **Validation:** Pydantic v2
 - **Agent:** LangGraph
 - **Browser:** Playwright + Browser-Use
-- **AI Model:** GPT-4o
+- **AI Models:** GPT-4o (OpenAI) or Gemini 1.5 Pro (Google)
 
 ## Setup
 
 ### Prerequisites
 
 - Python 3.11+
-- OpenAI API key
+- OpenAI API key **or** Google Gemini API key
+
+### Model Configuration
+
+The agent supports both OpenAI and Google Gemini models. Configure via `.env`:
+
+**For OpenAI (default):**
+```
+MODEL_PROVIDER=openai
+OPENAI_API_KEY=your_key_here
+OPENAI_MODEL=gpt-4o
+```
+
+**For Google Gemini:**
+```
+MODEL_PROVIDER=google
+GOOGLE_API_KEY=your_key_here
+GEMINI_MODEL=gemini-1.5-pro
+```
 
 ### Installation
 
