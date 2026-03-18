@@ -30,9 +30,35 @@ class BrowserManager:
     async def navigate(self, url: str):
         """Navigate to a URL."""
         logger.info(f"Navigating to: {url}")
-        await self.page.goto(url, wait_until="domcontentloaded")
-        await asyncio.sleep(2)  # Allow page to stabilize
+        await self.page.goto(url, wait_until="networkidle")
+        await asyncio.sleep(3)  # Allow page to stabilize
+
+        # Handle cookie consent popups automatically
+        await self._dismiss_cookie_banner()
+
         logger.info("Navigation complete")
+
+    async def _dismiss_cookie_banner(self):
+        """Try to dismiss common cookie/consent banners."""
+        cookie_selectors = [
+            'button[id*="accept"]',
+            'button[class*="accept"]',
+            'button[id*="cookie"]',
+            'button[class*="cookie"]',
+            '[aria-label*="accept"]',
+            '#onetrust-accept-btn-handler',
+            '#CybotCookiebotDialogAccept',
+        ]
+        for selector in cookie_selectors:
+            try:
+                element = await self.page.query_selector(selector)
+                if element:
+                    await element.click()
+                    await asyncio.sleep(0.5)
+                    logger.info("Dismissed cookie banner")
+                    return
+            except Exception:
+                continue
 
     async def take_screenshot(self) -> bytes:
         """Take a screenshot of the current page."""
@@ -88,8 +114,22 @@ Respond ONLY with the CSS selector or XPath. Nothing else."""
         selector = selector.replace("```css", "").replace("```", "").strip()
         logger.info(f"LLM identified selector: {selector}")
 
-        await self.page.fill(selector, value)
-        await asyncio.sleep(0.5)
+        # Wait for element to be interactable with timeout
+        try:
+            await self.page.wait_for_selector(selector, state="visible", timeout=10000)
+            await self.page.wait_for_selector(selector, state="stable", timeout=10000)
+        except Exception as e:
+            logger.warning(f"Element not immediately visible: {e}")
+
+        # Try to scroll element into view
+        try:
+            await self.page.locator(selector).scroll_into_view_if_needed()
+        except Exception as e:
+            logger.warning(f"Could not scroll into view: {e}")
+
+        # Use force option to bypass hidden checks
+        await self.page.fill(selector, value, force=True)
+        await asyncio.sleep(1)
         logger.info(f"Successfully filled field: {description}")
 
     async def select_option(self, description: str, value: str):
