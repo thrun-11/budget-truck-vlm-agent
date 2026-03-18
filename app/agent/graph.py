@@ -1,3 +1,4 @@
+import logging
 from langgraph.graph import StateGraph, END
 from typing import TypedDict, List
 from app.agent.nodes import (
@@ -8,6 +9,8 @@ from app.agent.nodes import (
     scrape_listings
 )
 from app.agent.browser_use import BrowserManager
+
+logger = logging.getLogger(__name__)
 
 
 def create_agent_graph():
@@ -20,6 +23,11 @@ def create_agent_graph():
 
         async def ainvoke(self, input_data: dict) -> dict:
             """Execute the agent graph."""
+            logger.info("=" * 60)
+            logger.info("VLM AGENT STARTED")
+            logger.info("=" * 60)
+            logger.info(f"Search data: {input_data['search_data']}")
+
             await self.browser.start()
 
             try:
@@ -35,6 +43,7 @@ def create_agent_graph():
                 state.update(result)
 
                 if state.get("error"):
+                    logger.error(f"Agent stopped due to error: {state.get('error')}")
                     return state
 
                 # Fill form
@@ -42,6 +51,7 @@ def create_agent_graph():
                 state.update(result)
 
                 if state.get("error"):
+                    logger.error(f"Agent stopped due to error: {state.get('error')}")
                     return state
 
                 # Submit search
@@ -49,12 +59,16 @@ def create_agent_graph():
                 state.update(result)
 
                 if state.get("error"):
+                    logger.error(f"Agent stopped due to error: {state.get('error')}")
                     return state
 
                 # Scrape listings
                 result = await scrape_listings(state, self.browser)
                 state.update(result)
 
+                logger.info("=" * 60)
+                logger.info(f"VLM AGENT COMPLETED - Found {len(state.get('listings', []))} listings")
+                logger.info("=" * 60)
                 return state
             finally:
                 await self.browser.close()
