@@ -8,12 +8,12 @@ A **VLM (Vision-Language Model) browser agent** that navigates [budgettruck.com]
 User Form → FastAPI → LangGraph Workflow → browser-use Agent (Gemini/GPT-4o) → Pydantic Validation → JSON Response
 
 ┌────────────────────────────────────────────────────────────────────────┐
-│                          LangGraph StateGraph                         │
-│                                                                       │
-│  START → run_browser_agent ──→ validate_and_format → END             │
-│                │         ↑                                            │
-│                │ error   │ retry (up to 2×)                           │
-│                └──→ increment_retry                                   │
+│                          LangGraph StateGraph                          │
+│                                                                        │
+│  START → run_browser_agent ──→ validate_and_format → END               │
+│                │         ↑                                             │
+│                │ error   │ retry (up to 2×)                            │
+│                └──→ increment_retry                                    │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -25,7 +25,7 @@ User Form → FastAPI → LangGraph Workflow → browser-use Agent (Gemini/GPT-4
 | Data Validation     | **Pydantic v2**                    |
 | Agent Orchestration | **LangGraph**                      |
 | Browser Automation  | **browser-use** + Playwright       |
-| AI Vision Model     | **Google Gemini 2.5 Flash** or **GPT-4o** |
+| AI Vision Model     | **Gemini 2.5 Flash** or **GPT-4o** |
 | Package Manager     | **uv**                             |
 
 ## Prerequisites
