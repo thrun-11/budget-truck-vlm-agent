@@ -1,0 +1,446 @@
+uv run uvicorn main:app --reload --port 8000
+INFO:     Will watch for changes in these directories: ['/Users/arnodorian/budgetTruck']
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [19489] using WatchFiles
+INFO:     Started server process [19491]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:51016 - "GET / HTTP/1.1" 200 OK
+2026-03-25 00:28:12,246  INFO      agent  Using Google Gemini model (gemini-2.5-flash)
+2026-03-25 00:28:12,247  INFO      browser_use.telemetry.service  Using anonymized telemetry, see https://docs.browser-use.com/development/monitoring/telemetry.
+2026-03-25 00:28:12,488  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 --  🎯 Task: You are a browser automation agent. Your job is to search for truck
+rentals on the Budget Truck website and extract ALL available listings.
+
+STEP 1 — Navigate
+Go to https://www.budgettruck.com/
+
+STEP 2 — Fill the search form
+Use ONLY visual understanding to locate form fields. Do NOT use CSS
+selectors or XPath. Look at the page visually and find each field:
+
+- Find the pickup location field and type: "New York, NY"
+- Select the matching suggestion from the dropdown if one appears
+- The return location should be the same as pickup — select "Yes" or leave the default if the site assumes same-location by default
+
+- Find the pickup date field and set it to: 2026-03-27
+- Find the pickup time field/dropdown and select: 11:30 AM
+- If there is an email field visible on the form, enter: test@gmail.com
+
+STEP 3 — Submit
+Click the search / "Get Rates" / submit button to trigger the search.
+
+STEP 4 — Wait for results
+Wait for the results page to fully load. Look for truck listing cards
+or a results section showing available trucks.
+
+STEP 5 — Extract ALL truck listings
+For EACH truck shown on the results page, extract this data as a JSON object:
+
+{
+  "provider_name": "Budget",
+  "vehicle_class": "<truck type/size name, e.g. 12' Truck, Cargo Van>",
+  "total_price": <total price as a number, no $ sign>,
+  "currency": "USD",
+  "availability": true,
+  "vendor_data": {
+    "clearance": "<if shown>",
+    "interior_length": "<if shown>",
+    "interior_width": "<if shown>",
+    "interior_height": "<if shown>",
+    "has_ez_load_ramp": <true or false, if shown>,
+    "additional_specs": {<any other visible specs as key-value pairs>}
+  }
+}
+
+IMPORTANT RULES:
+- provider_name is always "Budget" since this is budgettruck.com
+- Capture EVERY detail visible on the page for each truck
+- Do NOT discard any information shown on the results page
+- If a spec field is not visible for a truck, omit it from vendor_data
+- Return the result as a JSON array of objects (one per truck)
+- Do NOT wrap the JSON in markdown code blocks
+
+2026-03-25 00:28:13,340  INFO      httpx  HTTP Request: GET https://pypi.org/pypi/browser-use/json "HTTP/1.1 200 OK"
+2026-03-25 00:28:13,343  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 --  📦 Newer version available: 0.12.3 (current: 0.12.2). Upgrade with: uv add browser-use==0.12.3
+2026-03-25 00:28:13,344  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 --  Starting a browser-use agent with version 0.12.2, with provider=google and model=gemini-2.5-flash
+2026-03-25 00:28:14,634  INFO      httpx  HTTP Request: GET http://127.0.0.1:51023/json/version "HTTP/1.1 200 OK"
+2026-03-25 00:28:14,676  INFO      cdp_use.client  Connecting to ws://127.0.0.1:51023/devtools/browser/a3892ec7-9bf0-4850-b76e-e7b3e71ea795 (max frame size: 200MB)
+2026-03-25 00:28:14,880  INFO      browser_use.BrowserSession🅑 4d52 🅣 83  Setting viewport to 1512x982 with device scale factor 1.0 whereas original device scale factor was 1.0
+2026-03-25 00:28:14,899  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83  
+
+2026-03-25 00:28:14,899  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83  📍 Step 1:
+2026-03-25 00:28:14,981  INFO      google_genai.models  AFC is enabled with max remote calls: 10.
+2026-03-25 00:28:19,778  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    ❔ Eval: Agent initialized, no previous goal to evaluate. Verdict: N/A
+2026-03-25 00:28:19,778  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    🧠 Memory: Navigating to the Budget Truck website to start the truck rental search.
+2026-03-25 00:28:19,778  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    🎯 Next goal: Navigate to the Budget Truck website.
+2026-03-25 00:28:19,778  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    ▶️   navigate: url: https://www.budgettruck.com/, new_tab: False
+2026-03-25 00:28:28,855  WARNING   browser_use.BrowserSession🅑 4d52 🅣 83  ⚠️ Page readiness timeout (8.0s, 9075ms) for https://www.budgettruck.com/
+2026-03-25 00:28:29,074  INFO      browser_use.tools.service  🔗 Navigated to https://www.budgettruck.com/
+2026-03-25 00:28:29,074  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83  📋 Plan updated with 5 steps
+2026-03-25 00:28:29,581  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83  
+
+2026-03-25 00:28:29,581  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83  📍 Step 2:
+2026-03-25 00:28:29,605  INFO      google_genai.models  AFC is enabled with max remote calls: 10.
+2026-03-25 00:28:38,637  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    👍 Eval: Successfully navigated to the Budget Truck website. Verdict: Success
+2026-03-25 00:28:38,638  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    🧠 Memory: Navigated to the Budget Truck website. Next, I need to fill the search form and then submit it.
+2026-03-25 00:28:38,638  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    🎯 Next goal: Accept the cookies to dismiss the banner, then fill the pickup location field with 'New York, NY'.
+2026-03-25 00:28:38,638  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    ▶️  [1/2] click: index: 341
+2026-03-25 00:28:39,443  INFO      browser_use.tools.service  🖱️ Clicked button "Accept All Cookies" id=onetrust-accept-btn-
+2026-03-25 00:28:39,545  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    ▶️  [2/2] input: index: 31, text: New York, NY, clear: True
+2026-03-25 00:28:39,721  INFO      browser_use.BrowserSession🅑 4d52 🅣 83  ⌨️ Typed "New York, NY" into element with index 31
+2026-03-25 00:28:39,722  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83  📋 Plan updated with 5 steps
+2026-03-25 00:28:40,187  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83  
+
+2026-03-25 00:28:40,187  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83  📍 Step 3:
+2026-03-25 00:28:40,209  INFO      google_genai.models  AFC is enabled with max remote calls: 10.
+2026-03-25 00:28:46,864  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    👍 Eval: Successfully entered 'New York, NY' into the pickup location field. Verdict: Success
+2026-03-25 00:28:46,864  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    🧠 Memory: Pickup location 'New York, NY' has been entered. No suggestions appeared. Next, I need to set the return location, pickup date, and pickup time.
+2026-03-25 00:28:46,864  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    🎯 Next goal: Click the 'No' radio button for the return location, then input 'New York, NY' in the return location field, set the pickup date to '03/27/2026', and select '11:30 AM' for the pickup time.
+2026-03-25 00:28:46,864  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    ▶️  [1/4] click: index: 92
+2026-03-25 00:28:47,640  INFO      browser_use.tools.service  🖱️ Clicked input type=radio id=radio-value-LO name=one-way-radio
+2026-03-25 00:28:47,741  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    ▶️  [2/4] input: index: 35, text: New York, NY, clear: True
+2026-03-25 00:28:47,908  INFO      browser_use.BrowserSession🅑 4d52 🅣 83  ⌨️ Typed "New York, NY" into element with index 35
+2026-03-25 00:28:48,010  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    ▶️  [3/4] input: index: 32, text: 03/27/2026, clear: True
+2026-03-25 00:28:48,193  INFO      browser_use.BrowserSession🅑 4d52 🅣 83  ⌨️ Typed "03/27/2026" into element with index 32
+2026-03-25 00:28:48,295  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    ▶️  [4/4] select_dropdown: index: 34, text: 11:30 AM
+2026-03-25 00:28:48,302  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83  📋 Plan updated with 5 steps
+2026-03-25 00:28:48,813  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83  
+
+2026-03-25 00:28:48,813  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83  📍 Step 4:
+2026-03-25 00:28:48,838  INFO      google_genai.models  AFC is enabled with max remote calls: 10.
+2026-03-25 00:28:55,245  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    👍 Eval: Successfully selected the pickup time. Verdict: Success
+2026-03-25 00:28:55,245  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    🧠 Memory: Pickup location 'New York, NY', return location 'New York, NY' (same as pickup), pickup date '03/27/2026', and pickup time '11:30 AM' have been set. Still need to select the date from the calendar, check for the email field, and submit the form.
+2026-03-25 00:28:55,245  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    🎯 Next goal: Click on the 27th of March 2026 in the calendar to set the pickup date.
+2026-03-25 00:28:55,245  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    ▶️   click: index: 7693
+2026-03-25 00:28:56,015  INFO      browser_use.tools.service  🖱️ Clicked a "27"
+2026-03-25 00:28:56,015  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83  📋 Plan updated with 5 steps
+2026-03-25 00:28:56,452  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83  
+
+2026-03-25 00:28:56,452  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83  📍 Step 5:
+2026-03-25 00:28:56,476  INFO      google_genai.models  AFC is enabled with max remote calls: 10.
+2026-03-25 00:29:05,905  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    👍 Eval: Successfully set the pickup date to 03/27/2026 by clicking on the calendar. Verdict: Success
+2026-03-25 00:29:05,905  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    🧠 Memory: Pickup location 'New York, NY', return location 'New York, NY', pickup date '03/27/2026', and pickup time '11:30 AM' are all set. No email field was found.
+2026-03-25 00:29:05,905  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    🎯 Next goal: Submit the search form by clicking the 'Find Your Truck' button.
+2026-03-25 00:29:05,905  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    ▶️   click: index: 95
+2026-03-25 00:29:06,677  INFO      browser_use.tools.service  🖱️ Clicked input type=button id=btnFindTruck
+2026-03-25 00:29:06,677  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83  📋 Plan updated with 5 steps
+2026-03-25 00:29:07,174  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83  
+
+2026-03-25 00:29:07,174  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83  📍 Step 6:
+2026-03-25 00:29:07,194  INFO      google_genai.models  AFC is enabled with max remote calls: 10.
+2026-03-25 00:29:16,210  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    ⚠️ Eval: The form submission did not lead to a new page with results. The page appears empty, indicating a loading issue or a failed submission. Verdict: Failure
+2026-03-25 00:29:16,211  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    🧠 Memory: The search form was filled and submitted. The page did not load correctly after submission. I need to wait for the page to load the search results.
+2026-03-25 00:29:16,211  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    🎯 Next goal: Wait for the search results page to load completely.
+2026-03-25 00:29:16,211  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    ▶️   wait: seconds: 5
+2026-03-25 00:29:16,211  INFO      browser_use.tools.service  🕒 waited for 5 seconds
+2026-03-25 00:29:20,212  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83  📋 Plan updated with 5 steps
+2026-03-25 00:29:20,650  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83  
+
+2026-03-25 00:29:20,650  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83  📍 Step 7:
+2026-03-25 00:29:20,671  INFO      google_genai.models  AFC is enabled with max remote calls: 10.
+2026-03-25 00:29:27,611  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    👍 Eval: Successfully waited for 5 seconds, and the search results page appears to have loaded. Verdict: Success
+2026-03-25 00:29:27,611  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    🧠 Memory: The search form was submitted, and the results page is now visible, showing various truck rental options. The next step is to extract all the truck listings.
+2026-03-25 00:29:27,611  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    🎯 Next goal: Extract all available truck listings from the current page and format them as a JSON array.
+2026-03-25 00:29:27,611  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    ▶️   extract: query: For EACH truck shown on the results page, extract this data as a JSON object:
+
+{
+  "provider_name": "Budget",
+  "vehicle_class": "<truck type/size nam..., extract_links: False, start_from_char: 0, already_collected: []
+2026-03-25 00:29:27,805  INFO      google_genai.models  AFC is enabled with max remote calls: 10.
+2026-03-25 00:29:46,012  INFO      browser_use.tools.service  📄 <url>
+https://www.budgettruck.com/truck
+</url>
+<query>
+For EACH truck shown on the results page, extract this data as a JSON object:
+
+{
+  "provider_name": "Budget",
+  "vehicle_class": "<truck type/size name, e.g. 12' Truck, Cargo Van>",
+  "total_price": <total price as a number, no $ sign>,
+  "currency": "USD",
+  "availability": true,
+  "vendor_data": {
+    "clearance": "<if shown>",
+    "interior_length": "<if shown>",
+    "interior_width": "<if shown>",
+    "interior_height": "<if shown>",
+    "has_ez_load_ramp": <true or false, if shown>,
+    "additional_specs": {<any other visible specs as key-value pairs>}
+  }
+}
+</query>
+<result>
+```json
+[
+  {
+    "provider_name": "Budget",
+    "vehicle_class": "Cargo Van",
+    "total_price": 19.99,
+    "currency": "USD",
+    "availability": false,
+    "vendor_data": {
+      "clearance": "8ft. 9in.",
+      "interior_length": "11ft. 0in.",
+      "interior_width": "4ft. 5in.",
+      "interior_height": "6ft. 0in.",
+      "has_ez_load_ramp": true,
+      "additional_specs": {
+        "capacity_rooms": "1 - 2 Rooms",
+        "capacity_cubic_feet": 357,
+        "seats": 2,
+        "has_towing": true,
+        "per_mile_rate": 1.49,
+        "air_conditioning": true,
+        "automatic_transmission": true,
+        "power_steering": true,
+        "power_brakes": true,
+        "am_fm_stereo": true,
+        "tie_down_slats": true
+      }
+    }
+  },
+  {
+    "provider_name": "Budget",
+    "vehicle_class": "12' Moving Truck",
+    "total_price": 19.99,
+    "currency": "USD",
+    "availability": false,
+    "vendor_data": {
+      "clearance": "9ft. 6in.",
+      "interior_length": "11ft. 8in.",
+      "interior_width": "6ft. 3in.",
+      "interior_height": "6ft. 1in.",
+      "has_ez_load_ramp": true,
+      "additional_specs": {
+        "capacity_rooms": "1 - 2 Rooms",
+        "capacity_cubic_feet": 443,
+        "seats": 2,
+        "has_towing": true,
+        "per_mile_rate": 1.49,
+        "air_conditioning": true,
+        "automatic_transmission": true,
+        "power_steering": true,
+        "power_brakes": true,
+        "am_fm_stereo": true,
+        "dual_faced_mirrors": true,
+        "tie_down_slats": true
+      }
+    }
+  },
+  {
+    "provider_name": "Budget",
+    "vehicle_class": "16' Moving Truck",
+    "total_price": 29.99,
+    "currency": "USD",
+    "availability": false,
+    "vendor_data": {
+      "clearance": "11ft. 0in.",
+      "interior_length": "16ft. 0in.",
+      "interior_width": "6ft. 3in.",
+      "interior_height": "6ft. 7in.",
+      "has_ez_load_ramp": true,
+      "additional_specs": {
+        "capacity_rooms": "3 - 4 Rooms",
+        "capacity_cubic_feet": 658,
+        "seats": 2,
+        "has_towing": true,
+        "per_mile_rate": 1.49,
+        "air_conditioning": true,
+        "automatic_transmission": true,
+        "power_steering": true,
+        "power_brakes": true,
+        "am_fm_stereo": true,
+        "tie_down_slats": true,
+        "tow_hitch": true
+      }
+    }
+  },
+  {
+    "provider_name": "Budget",
+    "vehicle_class": "26' Moving Truck",
+    "total_price": 159.99,
+    "currency": "USD",
+    "availability": false,
+    "vendor_data": {
+      "clearance": "13ft. 0in.",
+      "interior_length": "26ft. 0in.",
+      "interior_width": "8ft. 1in.",
+      "interior_height": "8ft. 1in.",
+      "has_ez_load_ramp": true,
+      "additional_specs": {
+        "capacity_rooms": "5 - 8 Rooms",
+        "capacity_cubic_feet": 1698,
+        "seats": 3,
+        "has_towing": true,
+        "per_mile_rate": 1.49,
+        "air_conditioning": true,
+        "automatic_transmission": true,
+        "power_steering": true,
+        "power_brakes": true,
+        "am_fm_stereo": true,
+        "no_wheel_wells": true,
+        "dual_faced_mirrors": true,
+        "tie_down_slats": true,
+        "tow_hitch": true
+      }
+    }
+  }
+]
+```
+</result>
+2026-03-25 00:29:46,013  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83  📋 Plan updated with 5 steps
+2026-03-25 00:29:46,469  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83  
+
+2026-03-25 00:29:46,469  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83  📍 Step 8:
+2026-03-25 00:29:46,491  INFO      google_genai.models  AFC is enabled with max remote calls: 10.
+2026-03-25 00:29:57,564  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    👍 Eval: Successfully extracted all available truck listings from the current page. Verdict: Success
+2026-03-25 00:29:57,565  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    🧠 Memory: All truck listings have been extracted as a JSON array.
+2026-03-25 00:29:57,565  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    🎯 Next goal: Output the extracted JSON array and complete the task.
+2026-03-25 00:29:57,565  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83    ▶️   done: text: [
+  {
+    "provider_name": "Budget",
+    "vehicle_class": "Cargo Van",
+    "total_price": 19.99,
+    "currency": "USD",
+    "availability": false,
+   ..., success: True, files_to_display: []
+2026-03-25 00:29:57,565  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83  📋 Plan updated with 5 steps
+2026-03-25 00:29:57,565  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83  
+📄  Final Result: 
+[
+  {
+    "provider_name": "Budget",
+    "vehicle_class": "Cargo Van",
+    "total_price": 19.99,
+    "currency": "USD",
+    "availability": false,
+    "vendor_data": {
+      "clearance": "8ft. 9in.",
+      "interior_length": "11ft. 0in.",
+      "interior_width": "4ft. 5in.",
+      "interior_height": "6ft. 0in.",
+      "has_ez_load_ramp": true,
+      "additional_specs": {
+        "capacity_rooms": "1 - 2 Rooms",
+        "capacity_cubic_feet": 357,
+        "seats": 2,
+        "has_towing": true,
+        "per_mile_rate": 1.49,
+        "air_conditioning": true,
+        "automatic_transmission": true,
+        "power_steering": true,
+        "power_brakes": true,
+        "am_fm_stereo": true,
+        "tie_down_slats": true
+      }
+    }
+  },
+  {
+    "provider_name": "Budget",
+    "vehicle_class": "12' Moving Truck",
+    "total_price": 19.99,
+    "currency": "USD",
+    "availability": false,
+    "vendor_data": {
+      "clearance": "9ft. 6in.",
+      "interior_length": "11ft. 8in.",
+      "interior_width": "6ft. 3in.",
+      "interior_height": "6ft. 1in.",
+      "has_ez_load_ramp": true,
+      "additional_specs": {
+        "capacity_rooms": "1 - 2 Rooms",
+        "capacity_cubic_feet": 443,
+        "seats": 2,
+        "has_towing": true,
+        "per_mile_rate": 1.49,
+        "air_conditioning": true,
+        "automatic_transmission": true,
+        "power_steering": true,
+        "power_brakes": true,
+        "am_fm_stereo": true,
+        "dual_faced_mirrors": true,
+        "tie_down_slats": true
+      }
+    }
+  },
+  {
+    "provider_name": "Budget",
+    "vehicle_class": "16' Moving Truck",
+    "total_price": 29.99,
+    "currency": "USD",
+    "availability": false,
+    "vendor_data": {
+      "clearance": "11ft. 0in.",
+      "interior_length": "16ft. 0in.",
+      "interior_width": "6ft. 3in.",
+      "interior_height": "6ft. 7in.",
+      "has_ez_load_ramp": true,
+      "additional_specs": {
+        "capacity_rooms": "3 - 4 Rooms",
+        "capacity_cubic_feet": 658,
+        "seats": 2,
+        "has_towing": true,
+        "per_mile_rate": 1.49,
+        "air_conditioning": true,
+        "automatic_transmission": true,
+        "power_steering": true,
+        "power_brakes": true,
+        "am_fm_stereo": true,
+        "tie_down_slats": true,
+        "tow_hitch": true
+      }
+    }
+  },
+  {
+    "provider_name": "Budget",
+    "vehicle_class": "26' Moving Truck",
+    "total_price": 159.99,
+    "currency": "USD",
+    "availability": false,
+    "vendor_data": {
+      "clearance": "13ft. 0in.",
+      "interior_length": "26ft. 0in.",
+      "interior_width": "8ft. 1in.",
+      "interior_height": "8ft. 1in.",
+      "has_ez_load_ramp": true,
+      "additional_specs": {
+        "capacity_rooms": "5 - 8 Rooms",
+        "capacity_cubic_feet": 1698,
+        "seats": 3,
+        "has_towing": true,
+        "per_mile_rate": 1.49,
+        "air_conditioning": true,
+        "automatic_transmission": true,
+        "power_steering": true,
+        "power_brakes": true,
+        "am_fm_stereo": true,
+        "no_wheel_wells": true,
+        "dual_faced_mirrors": true,
+        "tie_down_slats": true,
+        "tow_hitch": true
+      }
+    }
+  }
+]
+
+
+2026-03-25 00:29:57,569  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83  ✅ Task completed successfully
+2026-03-25 00:29:57,595  INFO      google_genai.models  AFC is enabled with max remote calls: 10.
+2026-03-25 00:30:19,643  INFO      browser_use.Agent🅰 b1e8 ⇢ 🅑 4d52 🅣 83  
+⚠️  Agent reported success but judge thinks task failed
+⚖️  Judge Verdict: ❌ FAIL
+   Failure Reason: The agent failed to correctly set the return location to be the same as the pickup location, opting for a one-way rental instead. Additionally, the agent incorrectly marked all extracted truck listings as `availability: false`, despite prices being displayed and 'Select Truck' buttons being present, which indicates availability.
+   The agent successfully navigated to the Budget Truck website and filled out most of the search form fields correctly, including the pickup location, date, and time. It also successfully submitted the form and waited for the results page to load. The extraction step correctly identified all four truck listings and extracted most of the requested data points in the specified JSON format.
+
+However, there are two critical failures:
+1.  **Return Location**: The task explicitly stated, "The return location should be the same as pickup — select 'Yes' or leave the default if the site assumes same-location by default." The agent instead clicked a radio button for a 'one-way' rental and then entered 'New York, NY' as the return location, which deviates from the instruction to keep it the same as pickup or use the default for same-location.
+2.  **Availability**: For all extracted truck listings, the agent incorrectly set `availability` to `false`. The presence of prices and "Select Truck" buttons on the results page clearly indicates that these trucks are available for rent, making the `availability: false` extraction incorrect and a misinterpretation of the page state.
+
+2026-03-25 00:30:19,654  INFO      browser_use.BrowserSession🅑 4d52 🅣 83  📢 on_BrowserStopEvent - Calling reset() (force=True, keep_alive=None)
+2026-03-25 00:30:19,654  INFO      browser_use.BrowserSession🅑 4d52 🅣 --  [SessionManager] Cleared all owned data (targets, sessions, mappings)
+2026-03-25 00:30:19,655  INFO      browser_use.BrowserSession🅑 4d52 🅣 --  ✅ Browser session reset complete
+2026-03-25 00:30:19,780  INFO      browser_use.BrowserSession🅑 4d52 🅣 --  ✅ Browser session reset complete
+2026-03-25 00:30:19,964  INFO      browser_use.BrowserSession🅑 4d52 🅣 --  ✅ Browser session reset complete
+2026-03-25 00:30:19,966  INFO      graph  Validated 4 listings, skipped 0
+2026-03-25 00:30:19,966  INFO      main  Search complete: 4 valid listing(s), 0 skipped
+INFO:     127.0.0.1:51021 - "POST /api/search HTTP/1.1" 200 OK

@@ -1,12 +1,30 @@
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
+# Environment
 .env
 .venv/
 venv/
-ENV/
-.pytest_cache/
-*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# uv
+uv.lock
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
 .DS_Store
+Thumbs.db
+
+# Playwright
+playwright-report/
+test-results/

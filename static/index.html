@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget Truck — VLM Agent Search</title>
+    <style>
+        /* ── Reset & Base ────────────────────────────────── */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0f1117;
+            color: #e4e4e7;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        /* ── Container ───────────────────────────────────── */
+        .container {
+            width: 100%;
+            max-width: 560px;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 0.25rem;
+            background: linear-gradient(135deg, #f97316, #fb923c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #71717a;
+            font-size: 0.875rem;
+            margin-bottom: 2rem;
+        }
+
+        /* ── Card ─────────────────────────────────────────── */
+        .card {
+            background: #18181b;
+            border: 1px solid #27272a;
+            border-radius: 12px;
+            padding: 1.75rem;
+        }
+
+        /* ── Form Fields ──────────────────────────────────── */
+        .field {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: #a1a1aa;
+            margin-bottom: 0.375rem;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 0.625rem 0.75rem;
+            background: #09090b;
+            border: 1px solid #3f3f46;
+            border-radius: 8px;
+            color: #e4e4e7;
+            font-size: 0.9375rem;
+            transition: border-color 0.15s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #f97316;
+            box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.15);
+        }
+
+        /* ── Radio Group ──────────────────────────────────── */
+        .radio-group {
+            display: flex;
+            gap: 1.25rem;
+            margin-top: 0.25rem;
+        }
+
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            cursor: pointer;
+            color: #e4e4e7;
+            font-size: 0.9375rem;
+        }
+
+        input[type="radio"] {
+            accent-color: #f97316;
+            width: 16px;
+            height: 16px;
+        }
+
+        /* ── Row (2-col) ──────────────────────────────────── */
+        .row {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .row .field { flex: 1; }
+
+        /* ── Button ───────────────────────────────────────── */
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: opacity 0.15s;
+            margin-top: 0.5rem;
+        }
+
+        button:hover { opacity: 0.9; }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ── Loader ───────────────────────────────────────── */
+        .loader-wrap {
+            display: none;
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .loader-wrap.active { display: block; }
+
+        .spinner {
+            width: 36px;
+            height: 36px;
+            border: 3px solid #27272a;
+            border-top-color: #f97316;
+            border-radius: 50%;
+            animation: spin 0.75s linear infinite;
+            margin: 0 auto 0.75rem;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .loader-wrap p {
+            color: #71717a;
+            font-size: 0.8125rem;
+        }
+
+        /* ── Results ──────────────────────────────────────── */
+        .results {
+            margin-top: 1.5rem;
+            display: none;
+        }
+
+        .results.active { display: block; }
+
+        .results h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #e4e4e7;
+        }
+
+        .truck-card {
+            background: #09090b;
+            border: 1px solid #27272a;
+            border-radius: 10px;
+            padding: 1.25rem;
+            margin-bottom: 0.75rem;
+            transition: border-color 0.15s;
+        }
+
+        .truck-card:hover {
+            border-color: #f97316;
+        }
+
+        .truck-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .truck-class {
+            font-size: 1.0625rem;
+            font-weight: 600;
+        }
+
+        .truck-price {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #f97316;
+        }
+
+        .truck-specs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.375rem 1rem;
+            font-size: 0.8125rem;
+            color: #a1a1aa;
+        }
+
+        .truck-specs span { color: #e4e4e7; }
+
+        .badge {
+            display: inline-block;
+            padding: 0.125rem 0.5rem;
+            border-radius: 999px;
+            font-size: 0.6875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-available { background: #14532d; color: #4ade80; }
+        .badge-unavailable { background: #7f1d1d; color: #f87171; }
+
+        /* ── Errors / Warnings ────────────────────────────── */
+        .error-msg {
+            background: #2a1215;
+            border: 1px solid #7f1d1d;
+            color: #fca5a5;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            font-size: 0.875rem;
+        }
+
+        .warnings {
+            margin-top: 0.75rem;
+        }
+
+        .warnings summary {
+            color: #fbbf24;
+            font-size: 0.8125rem;
+            cursor: pointer;
+        }
+
+        .warnings ul {
+            margin-top: 0.375rem;
+            padding-left: 1.25rem;
+            font-size: 0.8125rem;
+            color: #a1a1aa;
+        }
+
+        /* ── Hidden ───────────────────────────────────────── */
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚛 Budget Truck Search</h1>
+        <p class="subtitle">VLM-powered agent — AI finds your truck visually</p>
+
+        <div class="card">
+            <form id="searchForm">
+                <!-- Pick Up Location -->
+                <div class="field">
+                    <label for="pickup_location">Pick Up Location</label>
+                    <input type="text" id="pickup_location" name="pickup_location"
+                           placeholder="City, state or zip code" required>
+                </div>
+
+                <!-- Return to Same Location -->
+                <div class="field">
+                    <label>Return to Same Location?</label>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="return_same_location" value="true" checked> Yes
+                        </label>
+                        <label>
+                            <input type="radio" name="return_same_location" value="false"> No
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Drop Off Location (shown only when one-way) -->
+                <div class="field hidden" id="dropoffField">
+                    <label for="dropoff_location">Drop Off Location</label>
+                    <input type="text" id="dropoff_location" name="dropoff_location"
+                           placeholder="City, state or zip code">
+                </div>
+
+                <!-- Date & Time -->
+                <div class="row">
+                    <div class="field">
+                        <label for="pickup_date">Pickup Date</label>
+                        <input type="date" id="pickup_date" name="pickup_date" required>
+                    </div>
+                    <div class="field">
+                        <label for="pickup_time">Pickup Time</label>
+                        <select id="pickup_time" name="pickup_time" required>
+                            <option value="">Select time</option>
+                            <option value="7:00 AM">7:00 AM</option>
+                            <option value="7:30 AM">7:30 AM</option>
+                            <option value="8:00 AM">8:00 AM</option>
+                            <option value="8:30 AM">8:30 AM</option>
+                            <option value="9:00 AM">9:00 AM</option>
+                            <option value="9:30 AM">9:30 AM</option>
+                            <option value="10:00 AM">10:00 AM</option>
+                            <option value="10:30 AM">10:30 AM</option>
+                            <option value="11:00 AM">11:00 AM</option>
+                            <option value="11:30 AM">11:30 AM</option>
+                            <option value="12:00 PM">12:00 PM</option>
+                            <option value="12:30 PM">12:30 PM</option>
+                            <option value="1:00 PM">1:00 PM</option>
+                            <option value="1:30 PM">1:30 PM</option>
+                            <option value="2:00 PM">2:00 PM</option>
+                            <option value="2:30 PM">2:30 PM</option>
+                            <option value="3:00 PM">3:00 PM</option>
+                            <option value="3:30 PM">3:30 PM</option>
+                            <option value="4:00 PM">4:00 PM</option>
+                            <option value="4:30 PM">4:30 PM</option>
+                            <option value="5:00 PM">5:00 PM</option>
+                            <option value="5:30 PM">5:30 PM</option>
+                            <option value="6:00 PM">6:00 PM</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Email -->
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email"
+                           placeholder="you@example.com" required>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" id="submitBtn">Get Rates</button>
+            </form>
+
+            <!-- Loading State -->
+            <div class="loader-wrap" id="loader">
+                <div class="spinner"></div>
+                <p>Agent is navigating Budget Truck…<br>This may take 30–60 seconds.</p>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results" id="results"></div>
+
+        <!-- Error Display -->
+        <div class="error-msg hidden" id="errorMsg"></div>
+    </div>
+
+    <script>
+        // ── Elements ────────────────────────────────────────
+        const form          = document.getElementById('searchForm');
+        const submitBtn     = document.getElementById('submitBtn');
+        const loader        = document.getElementById('loader');
+        const resultsDiv    = document.getElementById('results');
+        const errorDiv      = document.getElementById('errorMsg');
+        const dropoffField  = document.getElementById('dropoffField');
+        const radios        = document.querySelectorAll('input[name="return_same_location"]');
+
+        // ── Toggle drop-off field ───────────────────────────
+        radios.forEach(r => r.addEventListener('change', () => {
+            const isOneWay = document.querySelector('input[name="return_same_location"]:checked').value === 'false';
+            dropoffField.classList.toggle('hidden', !isOneWay);
+            document.getElementById('dropoff_location').required = isOneWay;
+        }));
+
+        // Set default pickup date to tomorrow
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        document.getElementById('pickup_date').value = tomorrow.toISOString().split('T')[0];
+
+        // ── Form Submit ─────────────────────────────────────
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            submitBtn.disabled = true;
+            loader.classList.add('active');
+            resultsDiv.classList.remove('active');
+            resultsDiv.innerHTML = '';
+            errorDiv.classList.add('hidden');
+
+            const formData = new FormData(form);
+            const payload = {
+                pickup_location:      formData.get('pickup_location'),
+                return_same_location: formData.get('return_same_location') === 'true',
+                dropoff_location:     formData.get('dropoff_location') || null,
+                pickup_date:          formData.get('pickup_date'),
+                pickup_time:          formData.get('pickup_time'),
+                email:                formData.get('email'),
+            };
+
+            try {
+                const res = await fetch('/api/search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+
+                if (!res.ok) {
+                    const err = await res.json();
+                    throw new Error(err.detail || `Server error (${res.status})`);
+                }
+
+                const data = await res.json();
+                renderResults(data);
+            } catch (err) {
+                errorDiv.textContent = err.message;
+                errorDiv.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+                loader.classList.remove('active');
+            }
+        });
+
+        // ── Render Results ──────────────────────────────────
+        function renderResults(data) {
+            resultsDiv.innerHTML = '';
+
+            if (data.listings.length === 0) {
+                resultsDiv.innerHTML = '<div class="error-msg">No truck listings found for this search.</div>';
+                resultsDiv.classList.add('active');
+                return;
+            }
+
+            let html = `<h2>🚛 ${data.listings.length} Truck(s) Found</h2>`;
+
+            data.listings.forEach(truck => {
+                const avail = truck.availability !== false;
+                const badgeClass = avail ? 'badge-available' : 'badge-unavailable';
+                const badgeText  = avail ? 'Available' : 'Unavailable';
+
+                html += `
+                    <div class="truck-card">
+                        <div class="truck-header">
+                            <div>
+                                <span class="truck-class">${esc(truck.vehicle_class)}</span>
+                                <span class="badge ${badgeClass}">${badgeText}</span>
+                            </div>
+                            <span class="truck-price">$${truck.total_price.toFixed(2)}</span>
+                        </div>
+                        <div class="truck-specs">
+                            ${specLine('Provider', truck.provider_name)}
+                            ${specLine('Currency', truck.currency)}
+                            ${truck.vendor_data ? vendorSpecs(truck.vendor_data) : ''}
+                        </div>
+                    </div>`;
+            });
+
+            // Warnings for skipped records
+            if (data.errors && data.errors.length > 0) {
+                html += `
+                    <details class="warnings">
+                        <summary>⚠️ ${data.errors.length} record(s) skipped</summary>
+                        <ul>${data.errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul>
+                    </details>`;
+            }
+
+            resultsDiv.innerHTML = html;
+            resultsDiv.classList.add('active');
+        }
+
+        function vendorSpecs(vd) {
+            let s = '';
+            if (vd.clearance)       s += specLine('Clearance', vd.clearance);
+            if (vd.interior_length) s += specLine('Int. Length', vd.interior_length);
+            if (vd.interior_width)  s += specLine('Int. Width', vd.interior_width);
+            if (vd.interior_height) s += specLine('Int. Height', vd.interior_height);
+            if (vd.has_ez_load_ramp !== null && vd.has_ez_load_ramp !== undefined) {
+                s += specLine('EZ-Load Ramp', vd.has_ez_load_ramp ? 'Yes' : 'No');
+            }
+            if (vd.additional_specs) {
+                Object.entries(vd.additional_specs).forEach(([k, v]) => {
+                    s += specLine(k.replace(/_/g, ' '), String(v));
+                });
+            }
+            return s;
+        }
+
+        function specLine(label, value) {
+            return `<div>${esc(label)}: <span>${esc(String(value))}</span></div>`;
+        }
+
+        function esc(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
